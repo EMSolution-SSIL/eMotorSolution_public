@@ -1,0 +1,68 @@
+{
+  "training_frequencies_hz": [
+    25,
+    50,
+    75
+  ],
+  "validation_frequencies_hz": [],
+  "validation_points": [
+    {
+      "frequency_hz": 37.5,
+      "current_rms_a": 1.25,
+      "beta_deg": 15
+    },
+    {
+      "frequency_hz": 62.5,
+      "current_rms_a": 1.5,
+      "beta_deg": 30
+    }
+  ],
+  "speed_rpm": [
+    750,
+    900,
+    1050,
+    1200,
+    1350,
+    1500,
+    1650,
+    1800,
+    1950,
+    2100,
+    2250
+  ],
+  "torque_nm": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "vdc_v": 80,
+  "pm_z_divisions": 20,
+  "materials": {
+    "provenance": "Experimental proxy loss constants from the local legacy D1 35A300/PM benchmark; P3 50A350 B-H and NdFeB magnetization are retained.",
+    "iron": {
+      "50A350": {
+        "conductivity_s_per_m": 1920000,
+        "ke": 0.00007665,
+        "kh": 0.018,
+        "density_kg_per_m3": 7850
+      }
+    },
+    "magnet_conductivity_s_per_m": {
+      "NdFeB": 694400
+    }
+  },
+  "purpose": "experimental",
+  "applications": [
+    "postprocess",
+    "combined_conductance"
+  ]
+}

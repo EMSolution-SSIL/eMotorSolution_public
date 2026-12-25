@@ -1,0 +1,32 @@
+{
+  "geometry": {
+    "kind": "d1_dxf",
+    "cad_path": "Tests/fixtures/ieej_motors/D1model_CAD.dxf"
+  },
+  "machine": {
+    "poles": 4,
+    "slots": 6,
+    "radii_mm": {
+      "rotor_inner_radius": 8,
+      "rotor_outer_radius": 27.3,
+      "stator_inner_radius": 28,
+      "stator_outer_radius": 56.1
+    },
+    "stack_length_mm": 60
+  },
+  "winding": {
+    "layer": "Concentrated",
+    "turns_per_coil": 35,
+    "parallel_paths": 1,
+    "coil_span": 1
+  },
+  "materials": {
+    "stator_steel": "50A350",
+    "rotor_steel": "50A350",
+    "conductor": "Copper",
+    "magnet": "NdFeB",
+    "hole": "Air"
+  },
+  "magnetization": "outward",
+  "tangential_divisions": 30
+}

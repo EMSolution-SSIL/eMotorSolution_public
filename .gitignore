@@ -1,0 +1,20 @@
+/.venv/
+/.local/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+!/mcp_servers/emotorsolution/examples/*.json
+
+# Local project settings and installed copies of canonical skills.
+/.codex/config.toml
+/.mcp.json
+/.vscode/mcp.json
+/.agents/skills/emotor-basic-analysis/
+/.agents/skills/emotor-loss-efficiency/
+/.claude/skills/emotor-basic-analysis/
+/.claude/skills/emotor-loss-efficiency/
+/.github/skills/emotor-basic-analysis/
+/.github/skills/emotor-loss-efficiency/
