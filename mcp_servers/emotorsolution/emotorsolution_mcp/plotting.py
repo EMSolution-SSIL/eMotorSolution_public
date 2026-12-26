@@ -1,10 +1,10 @@
-"""The fixed, headless Back EMF waveform preset."""
+"""Headless plot and CSV presets for PMSM basic characteristics."""
 
 import csv
 import os
 from pathlib import Path
 
-from .service import BackEmf
+from .service import BackEmf, COGGING_PRESET
 
 
 def _headless_figure():
@@ -49,15 +49,34 @@ def write_waveforms(destination: Path, waveform: BackEmf, summary: dict) -> list
     return [(image, "image/png"), (table, "text/csv")]
 
 
-def write_sweep(destination: Path, summary: dict) -> list[tuple[Path, str]]:
-    from .sweep_results import DQ_KIND
+def write_cogging(destination: Path, waveform: BackEmf) -> list[tuple[Path, str]]:
+    Figure, FigureCanvasAgg = _headless_figure()
+    table = destination / f"{COGGING_PRESET}.csv"
+    with table.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("time_s", "electrical_angle_deg", "cogging_torque_Nm"))
+        writer.writerows(zip(waveform.time_s, waveform.angle_deg, waveform.cogging_nm, strict=True))
+    figure = Figure(figsize=(8.8, 4.4), layout="constrained")
+    FigureCanvasAgg(figure)
+    axes = figure.subplots()
+    axes.plot(waveform.angle_deg, waveform.cogging_nm, color="#344582", linewidth=1.5)
+    axes.set(xlabel="Electrical angle [deg]", ylabel="Rotor torque [N m]",
+             title="Cogging torque | Open circuit")
+    axes.grid(alpha=0.25)
+    image = destination / f"{COGGING_PRESET}.png"
+    figure.savefig(image, dpi=160)
+    return [(image, "image/png"), (table, "text/csv")]
+
+
+def write_sweep(destination: Path, summary: dict, preset: str) -> list[tuple[Path, str]]:
+    from .sweep_results import DQ_KIND, TORQUE_BETA_PRESET
 
     Figure, FigureCanvasAgg = _headless_figure()
     kind = summary["analysis_type"]
-    preset = summary["preset"]
     figure = Figure(figsize=(8.8, 5.4), layout="constrained")
     FigureCanvasAgg(figure)
     axes = figure.subplots()
+    x_label = "Phase current [Arms]"
     if kind == DQ_KIND:
         inductances = summary["inductances"]
         for key, label in (("ld_positive_mh", "Ld (+Id)"), ("ld_negative_mh", "Ld (-Id)"), ("lq_mh", "Lq")):
@@ -74,13 +93,20 @@ def write_sweep(destination: Path, summary: dict) -> list[tuple[Path, str]]:
             rows.append(values)
     else:
         rows = summary["operating_points"]
-        for beta in sorted({row["beta_deg"] for row in rows}):
-            selected = [row for row in rows if row["beta_deg"] == beta]
-            axes.plot([row["current_rms_a"] for row in selected], [row["mean_torque_nm"] for row in selected],
-                      marker="o", label=f"Beta {beta:g} deg")
+        if preset == TORQUE_BETA_PRESET:
+            x_key, group_key = "beta_deg", "current_rms_a"
+            x_label, group_label = "Current advance angle beta [deg]", "{:g} Arms"
+            axes.set_title("Torque vs Current Advance Angle")
+        else:
+            x_key, group_key = "current_rms_a", "beta_deg"
+            group_label = "Beta {:g} deg"
+            axes.set_title("Current vs Torque")
+        for group in sorted({row[group_key] for row in rows}):
+            selected = sorted((row for row in rows if row[group_key] == group), key=lambda row: row[x_key])
+            axes.plot([row[x_key] for row in selected], [row["mean_torque_nm"] for row in selected],
+                      marker="o", label=group_label.format(group))
         axes.set_ylabel("Mean torque [N m]")
-        axes.set_title("Current vs Torque")
-    axes.set_xlabel("Phase current [Arms]")
+    axes.set_xlabel(x_label)
     axes.grid(alpha=0.25)
     axes.legend()
     table = destination / f"{preset}.csv"

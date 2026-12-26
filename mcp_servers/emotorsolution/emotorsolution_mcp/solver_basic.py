@@ -28,7 +28,8 @@ def setup_sweep(project, analysis, plan, currents, phases, rotor_position):
     analysis.set_rotor_speed(plan["conditions"]["rotor_speed_rpm"])
     analysis.set_currents(currents)
     analysis.set_phases(phases)
-    analysis.set_delta_time(plan["delta_time_s"])
+    delta_time = plan.get("sweep_delta_time_s", plan["delta_time_s"])
+    analysis.set_delta_time(delta_time)
     steps = plan["sweep_steps_per_case"]
     analysis.set_num_time_steps(steps)
     analysis.set_number_of_multiprocess(1)
@@ -42,8 +43,8 @@ def setup_sweep(project, analysis, plan, currents, phases, rotor_position):
         analysis.get_time_function(phase_id)["TCYCLE"] = 1 / plan["electrical_frequency_hz"]
     timing = analysis.input_control["8_Calculation_Step"]
     timing["NO_STEPS"] = [steps]
-    timing["DELTA_TIME"] = [plan["delta_time_s"]]
-    timing["INITIAL_TIME"] = -plan["delta_time_s"]
+    timing["DELTA_TIME"] = [delta_time]
+    timing["INITIAL_TIME"] = -delta_time
     analysis.input_control["9_Output_Step"]["OUTPUT_STEP_SET"] = [[1, steps, 1]]
     analysis.input_control["10_2_Output_Files"]["POST_DATA_FILE"] = 0
     validation = analysis.validate()

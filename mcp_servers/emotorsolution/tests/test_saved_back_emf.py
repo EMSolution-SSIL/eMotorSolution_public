@@ -10,7 +10,7 @@ import unittest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from emotorsolution_mcp.service import ProjectResults
+from emotorsolution_mcp.service import ProjectResults, ResultError
 
 
 def save_json(path, document, encoding="utf-8"):
@@ -67,6 +67,7 @@ class SavedBackEmfTest(unittest.IsolatedAsyncioTestCase):
                 command=sys.executable,
                 args=["-m", "emotorsolution_mcp.server", "--read-root", str(inputs), "--output-root", str(output)],
                 env={"MPLCONFIGDIR": str(root / "mpl-config")},
+                cwd=Path(__file__).resolve().parents[1],
             )
             async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as client:
                 await client.initialize()
@@ -76,6 +77,8 @@ class SavedBackEmfTest(unittest.IsolatedAsyncioTestCase):
                                   "get_efficiency_point", "get_direct_loss_point"})
                 capabilities = (await client.call_tool("get_capabilities")).structuredContent
                 self.assertFalse(capabilities["solver_required"])
+                self.assertIn("cogging_torque", capabilities["plot_presets"])
+                self.assertIn("torque_vs_beta", capabilities["plot_presets"])
                 inspected = (await client.call_tool("inspect_project", {"project_path": relative})).structuredContent
                 self.assertEqual((inspected["poles"], inspected["slots"], inspected["phase_count"]), (8, 12, 3))
                 self.assertIsNone(inspected["turns_per_coil"])
@@ -134,6 +137,38 @@ class SavedBackEmfTest(unittest.IsolatedAsyncioTestCase):
             save_json(source, waveform)
             with self.assertRaisesRegex(ValueError, "RESULT_INVALID"):
                 service.summarize_result(str(project), "BackEMF")
+
+    def test_cogging_uses_saved_rotor_torque_and_ignores_repeated_endpoint_for_metrics(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = make_fixture(root)
+            source = project.parent / "BackEMF" / "back_emf.json"
+            result = json.loads(source.read_text(encoding="utf-8-sig"))
+            service = ProjectResults(root, root / "output")
+            with self.assertRaisesRegex(ResultError, "RESULT_UNAVAILABLE"):
+                service.export_plot(str(project), "BackEMF", "cogging_torque")
+            result["Time"]["data"].append(0.01)
+            result["Electrical Position"]["data"].append(360)
+            for phase in result["Induced Voltage"].values():
+                phase["data"].append(phase["data"][0])
+            rotor = [0.005 + 0.08 * math.cos(math.radians(12 * angle)) for angle in range(361)]
+            result["Torque"] = {"Rotor": {"unit": "Nm", "data": rotor},
+                                "Stator": {"unit": "Nm", "data": [-value for value in rotor]}}
+            save_json(source, result)
+
+            metrics = service.summarize_result(str(project), "BackEMF")["cogging_torque"]
+            self.assertEqual(metrics["sample_count"], 360)
+            self.assertAlmostEqual(metrics["dominant_electrical_order"], 12)
+            self.assertAlmostEqual(metrics["dominant_harmonic_peak_nm"], 0.08)
+            self.assertAlmostEqual(metrics["peak_to_peak_nm"], 0.16)
+            self.assertAlmostEqual(metrics["mean_nm"], 0.005)
+            export = service.export_plot(str(project), "BackEMF", "cogging_torque")
+            paths = {a["mime_type"]: Path(a["absolute_path"]) for a in export["artifacts"]}
+            self.assertTrue(paths["image/png"].read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            with paths["text/csv"].open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 361)
+            self.assertAlmostEqual(float(rows[0]["cogging_torque_Nm"]), 0.085)
 
 
 if __name__ == "__main__":

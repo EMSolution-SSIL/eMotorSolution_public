@@ -45,7 +45,7 @@ def create_server(service: ProjectResults, studies: BackEmfStudies | None = None
     def summarize_result(
         project_path: str | None = None, result_id: str = RESULT_ID, job_id: str | None = None
     ) -> dict[str, Any]:
-        """Summarize a saved Back EMF, dq, torque or loss and efficiency result by project_path or completed job_id and result_id."""
+        """Summarize saved results by project_path or job_id. Back EMF includes cogging metrics when rotor torque is saved."""
         selected, project = _call(select_result, service, studies, project_path, job_id)
         return _call(selected.summarize_result, project, result_id)
 
@@ -75,7 +75,7 @@ def create_server(service: ProjectResults, studies: BackEmfStudies | None = None
         include_image: bool = False,
         job_id: str | None = None,
     ) -> Annotated[CallToolResult, dict[str, Any]]:
-        """Save PNG and CSV for a project_path or completed job_id. Request a small inline PNG with include_image."""
+        """Export PNG and CSV, optionally with an inline image. Use cogging_torque for BackEMF or torque_vs_beta for Torque_vs_Current."""
         selected, project = _call(select_result, service, studies, project_path, job_id)
         export = _call(selected.export_plot, project, result_id, preset)
         if job_id is not None:
@@ -95,7 +95,7 @@ def create_server(service: ProjectResults, studies: BackEmfStudies | None = None
 
         @server.tool(annotations=write_only_local)
         def prepare_motor(motor_spec: str) -> dict[str, Any]:
-            """Prepare a new PMSM project from a D1 DXF or explicit full-slot/full-pole Line/Arc data."""
+            """Prepare a new PMSM project from an IEEJ Dmodel/D1 DXF or explicit full-slot/full-pole Line/Arc data."""
             return _call(motors.prepare_motor, motor_spec)
 
         @server.tool(annotations=write_only_local)

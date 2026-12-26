@@ -1,0 +1,9 @@
+{
+  "rotor_speed_rpm": 1500,
+  "rotor_position_mech_deg": 0,
+  "samples_per_electrical_cycle": 120,
+  "sweep_samples_per_electrical_cycle": 60,
+  "dq_currents_rms_a": [0, 3],
+  "torque_currents_rms_a": [0, 3],
+  "torque_beta_deg": [0, 10, 15, 20, 25, 30, 35, 40, 45]
+}

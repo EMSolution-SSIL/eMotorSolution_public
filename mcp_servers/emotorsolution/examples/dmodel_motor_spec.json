@@ -1,0 +1,33 @@
+{
+  "geometry": {
+    "kind": "dmodel_dxf",
+    "cad_path": "Dmodel_CAD.dxf"
+  },
+  "machine": {
+    "poles": 4,
+    "slots": 24,
+    "radii_mm": {
+      "rotor_inner_radius": 8,
+      "rotor_outer_radius": 27.5,
+      "stator_inner_radius": 28,
+      "stator_outer_radius": 56.1
+    },
+    "stack_length_mm": 60
+  },
+  "winding": {
+    "layer": "Single",
+    "turns_per_coil": 35,
+    "parallel_paths": 1,
+    "coil_span": 6,
+    "phase_resistance_ohm": 0.814
+  },
+  "materials": {
+    "stator_steel": "50A350",
+    "rotor_steel": "50A350",
+    "conductor": "Copper",
+    "magnet": "NdFeB",
+    "hole": "Air"
+  },
+  "magnetization": "outward",
+  "tangential_divisions": 60
+}

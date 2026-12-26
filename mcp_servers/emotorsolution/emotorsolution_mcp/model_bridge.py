@@ -35,7 +35,16 @@ def build_motor(product_root, work):
     magnetization = spec["magnetization"]
     if magnetization not in ("inward", "outward"):
         raise ValueError("Select inward or outward magnetization.")
-    if geometry["kind"] == "d1_dxf":
+    if geometry["kind"] == "dmodel_dxf":
+        from dmodel_geometry import DIMENSIONS_M, build_dmodel_geometry
+
+        if (pole_count, slot_count) != (4, 24) or any(
+            not math.isclose(number(machine["radii_mm"][key], key) / 1000, value, abs_tol=1e-8)
+            for key, value in DIMENSIONS_M.items()
+        ):
+            raise ValueError("The IEEJ Dmodel adapter requires its 4-pole/24-slot CAD dimensions.")
+        slot, rotor = build_dmodel_geometry(work / "source.dxf", materials, magnetization)
+    elif geometry["kind"] == "d1_dxf":
         from Examples.CADGeometry.ieej_d1_rotor import build_d1_rotor
         from Examples.CADGeometry.ieej_d1_stator import build_d1_stator
 
@@ -56,10 +65,15 @@ def build_motor(product_root, work):
         mapping["magnetizations"] = [{"coordination": "cartesian", "starting_point": start, "ending_point": end}]
         rotor = attach_motor_mapping(rotor, mapping)
     else:
-        raise ValueError("Select the D1 DXF adapter or the explicit Line/Arc adapter.")
+        raise ValueError("Select the Dmodel or D1 DXF adapter, or the explicit Line/Arc adapter.")
 
     template = json.loads((product_root / "Examples" / "Dmodel" / "Dmodel.json").read_text(encoding="utf-8"))
     template["analyses"] = {}
+    if "phase_resistance_ohm" in winding:
+        template["stator"].setdefault("conductor", {}).update(
+            _coil_resistance_per_phase_expression=str(number(winding["phase_resistance_ohm"], "phase resistance")),
+            _coil_resistance_per_phase_unit="Ohm",
+        )
     project = Project(str(work / "Project.json"))
     error = project.load_props_dict(template)
     if error is not None:
@@ -78,15 +92,20 @@ def build_motor(product_root, work):
         name = materials[role]
         if name not in template["materials"]:
             raise ValueError(f"Material {name!r} for {role} does not exist in the Dmodel material catalog.")
-    if winding["layer"] != "Concentrated":
-        raise ValueError("This adapter supports the concentrated three-phase winding.")
+    if winding["layer"] not in ("Concentrated", "Single"):
+        raise ValueError("Select Concentrated or Single three-phase winding.")
     wind = project.stator.winding
     wind.set_phase_number(3)
     wind.set_layer_configuration(winding["layer"])
     wind.set_turns_per_coil(number(winding["turns_per_coil"], "turns per coil", integer=True))
     wind.set_parallel_paths(number(winding["parallel_paths"], "parallel paths", integer=True))
-    if number(winding["coil_span"], "coil span", integer=True) != 1:
+    coil_span = number(winding["coil_span"], "coil span", integer=True)
+    if winding["layer"] == "Concentrated" and coil_span != 1:
         raise ValueError("Concentrated winding requires a coil span of one slot.")
+    if winding["layer"] == "Single" and coil_span * pole_count != slot_count:
+        raise ValueError("The single-layer winding requires a full-pitch coil span.")
+    if wind.coil_span != coil_span:
+        wind.set_coil_span(coil_span)
     project.stator.lamination.set_stack_length(number(machine["stack_length_mm"], "stack length"), "mm")
     project.stator.lamination.set_lamination_material(materials["stator_steel"])
     project.rotor.lamination.set_lamination_material(materials["rotor_steel"])
@@ -96,11 +115,12 @@ def build_motor(product_root, work):
     project.mesh.silent = True
     project.mesh.set_radial_divisions(3)
     project.mesh.set_tangential_divisions(number(spec["tangential_divisions"], "mesh divisions", integer=True))
-    for key, value in {"rotor_surface_layer": .0001, "max_element_size": .005,
-                       "stator_core_dist_min": .001, "stator_core_dist_max": .006,
-                       "stator_core_size_min": .001, "stator_core_size_max": .004,
-                       "stator_windings": .003, "stator_wedge": .002, "stator_shaft": .005}.items():
-        getattr(project.mesh, f"set_{key}")(value)
+    if geometry["kind"] != "dmodel_dxf":
+        for key, value in {"rotor_surface_layer": .0001, "max_element_size": .005,
+                           "stator_core_dist_min": .001, "stator_core_dist_max": .006,
+                           "stator_core_size_min": .001, "stator_core_size_max": .004,
+                           "stator_windings": .003, "stator_wedge": .002, "stator_shaft": .005}.items():
+            getattr(project.mesh, f"set_{key}")(value)
 
     checks = {}
     for name, document in (("slot", slot), ("rotor", rotor)):
@@ -118,6 +138,9 @@ def build_motor(product_root, work):
         if not symmetry["ok"]:
             raise ValueError(f"{name}: {symmetry['diagnostics']}")
         checks[name] = {"area_m2": areas, "symmetry": symmetry, "mapping": document.metadata["motor"]}
+        if geometry["kind"] == "dmodel_dxf":
+            checks[name]["conversion"] = document.metadata["dmodel_conversion"]
+            checks[name]["dxf_reconciliation"] = document.metadata.get("import_reconciliation", {})
 
     project.mesh.validate_mesh_generation_sources()
     validation = project.validate()

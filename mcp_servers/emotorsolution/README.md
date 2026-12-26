@@ -108,6 +108,24 @@ CLIも同じ設定を使います。たとえば `--back-emf-config .\.local\bac
 
 CLIでは同じ設定で `prepare-motor MOTOR_SPEC`、`plan-motor-study MODEL_ID CONDITIONS_JSON` を使用できます。ジョブの結果をCLIで選ぶ場合は、たとえば `summarize-result --job-id JOB_ID --result-id dq_Analysis` を使います。保存済みのdq・トルク結果も、Projectに登録されたEM2BM出力から読み取れます。
 
+### 電気学会 Dモデルと追加のプロット
+
+[電気学会 Dモデル配布ページ](http://www2.iee.or.jp/~drm/PublicUseMotors/actualMotors/PMSM/Dmodel/detail.html) の `Dmodel_CAD.dxf` を読み取りルートに配置します。[仕様JSON](examples/dmodel_motor_spec.json) の `geometry.kind` は `dmodel_dxf` です。CADはアダプターで原本のSHA-256を照合し、m単位で読み取ります。4極24スロット、単層分布巻と、必要に応じて指定する設定相抵抗 `phase_resistance_ohm` に対応します。DXF本体は利用者側で用意します。
+
+[Dモデルのセットアップ](../../SETUP_D.md) には、入力の配置とプロンプト例があります。[検証レポート](../../docs/dmodel/README.md) で計算条件、公開値との差、PNGとCSVを確認できます。
+
+[Dモデルの条件JSON](examples/dmodel_basic_conditions.json) では、Back EMFの電気周期点数120に対して、負荷スイープに60点相当を使用します。任意項目 `sweep_samples_per_electrical_cycle` は省略時にBack EMFと同じ値です。指定値は6以上で3の倍数、かつBack EMFの電気周期点数を割り切る必要があります。負荷スイープの窓は1/3電気周期です。
+
+| 結果ID | プリセット | PNG・CSV |
+|---|---|---|
+| `BackEMF` | `back_emf_waveforms` | 相・線間の無負荷誘起電圧 |
+| `BackEMF` | `cogging_torque` | 無負荷のロータトルク。要約にも実効値、ピーク間差、電気角基準の主次数を追加 |
+| `dq_Analysis` | `dq_inductance` | 相電流ごとの見かけLd（正負のId）・Lq、磁束と動作点 |
+| `Torque_vs_Current` | `torque_vs_current` | 進角別の相電流–平均トルク |
+| `Torque_vs_Current` | `torque_vs_beta` | 相電流別の電流進角–平均トルク |
+
+コギングは保存済みの `Torque.Rotor` を使用し、製品側で全機換算された値を出力します。この系列のない旧結果では電圧の要約と出力を引き続き使用できます。
+
 
 ## 鉄損・PM渦電流損と効率マップ
 

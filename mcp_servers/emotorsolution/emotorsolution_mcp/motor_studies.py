@@ -65,9 +65,9 @@ class MotorStudies:
         source = self._source(spec_path, ".json")
         spec, spec_hash = _read_json(source, "MOTOR_SPEC")
         geometry = spec.get("geometry")
-        if not isinstance(geometry, dict) or geometry.get("kind") not in ("d1_dxf", "line_arc"):
-            raise ResultError("MOTOR_SPEC_INVALID", "Select d1_dxf or line_arc with explicit slot and rotor geometry.")
-        if geometry["kind"] == "d1_dxf":
+        if not isinstance(geometry, dict) or geometry.get("kind") not in ("dmodel_dxf", "d1_dxf", "line_arc"):
+            raise ResultError("MOTOR_SPEC_INVALID", "Select dmodel_dxf, d1_dxf or line_arc with explicit slot and rotor geometry.")
+        if geometry["kind"] in ("dmodel_dxf", "d1_dxf"):
             inputs = {"source.dxf": self._source(geometry.get("cad_path"), ".dxf")}
         else:
             inputs = {"slot_source.json": self._source(geometry.get("slot_path"), ".json"),
@@ -134,6 +134,15 @@ class MotorStudies:
             raise ResultError("BASIC_CONDITIONS_INVALID", "The speed does not produce a usable time step.")
         if int(period / dt) < samples:
             dt = math.nextafter(dt, 0.0)
+        sweep_samples = conditions.get("sweep_samples_per_electrical_cycle", samples)
+        if (type(sweep_samples) is not int or sweep_samples < 6 or sweep_samples % 3
+                or sweep_samples > samples or samples % sweep_samples):
+            raise ResultError("SAMPLES_MESH_MISMATCH",
+                              "Use a sweep grid divisible by three and an integer stride of the sliding mesh.")
+        sweep_dt = period / sweep_samples
+        if int(period / sweep_dt) < sweep_samples:
+            sweep_dt = math.nextafter(sweep_dt, 0.0)
+        steps_per_sweep = sweep_samples // 3
         count = len(dq_currents) * 3 + len(torque_currents) * len(phases)
         runtime = replace(self.config, template_project=directory / MOTOR_PROJECT)
         cases = {"back_emf": 1, "dq_analysis": len(dq_currents) * 3, "torque_current": len(torque_currents) * len(phases)}
@@ -142,10 +151,12 @@ class MotorStudies:
             "model_id": model_id, "project_file": MOTOR_PROJECT, "result_ids": list(BASIC_RESULTS),
             "conditions_path": self.results._relative(path), "conditions_sha256": condition_hash,
             "conditions": {"rotor_speed_rpm": speed, "rotor_position_mech_deg": position,
-                           "samples_per_electrical_cycle": samples, "dq_currents_rms_a": dq_currents,
+                           "samples_per_electrical_cycle": samples, "sweep_samples_per_electrical_cycle": sweep_samples,
+                           "dq_currents_rms_a": dq_currents,
                            "torque_currents_rms_a": torque_currents, "torque_beta_deg": phases},
             "runtime": runtime.runtime(), "input_hashes": runtime.input_hashes(),
             "electrical_frequency_hz": frequency, "delta_time_s": dt, "mesh_radial_divisions": 3,
-            "case_counts": cases, "transient_calculation_steps": samples + 1, "sweep_steps_per_case": samples // 3,
-            "progress_steps": samples + 1 + count * (samples // 3),
+            "case_counts": cases, "transient_calculation_steps": samples + 1, "sweep_steps_per_case": steps_per_sweep,
+            "sweep_delta_time_s": sweep_dt,
+            "progress_steps": samples + 1 + count * steps_per_sweep,
         })

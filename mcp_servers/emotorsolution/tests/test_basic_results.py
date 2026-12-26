@@ -65,6 +65,17 @@ class BasicCharacteristicResultsTest(unittest.TestCase):
         self.assertAlmostEqual(dq["magnet_d_flux_wb"], 0.03)
         self.assertAlmostEqual(dq["inductances"][0]["lq_mh"], 3 / (3 ** 0.5))
 
+    def test_torque_vs_beta_exports_the_saved_grid(self):
+        export = self.service.export_plot("Project.json", "Torque_vs_Current", "torque_vs_beta")
+        self.assertEqual(export["preset"], "torque_vs_beta")
+        paths = {a["mime_type"]: Path(a["absolute_path"]) for a in export["artifacts"]}
+        self.assertTrue(paths["image/png"].read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        with paths["text/csv"].open(newline="", encoding="utf-8") as table:
+            rows = list(csv.DictReader(table))
+        self.assertEqual([(int(row["current_rms_a"]), int(row["beta_deg"])) for row in rows],
+                         [(current, beta) for current in (0, 1, 2) for beta in (-90, 0, 90)])
+        self.assertAlmostEqual(float(rows[-1]["mean_torque_nm"]), 2.1)
+
     def test_invalid_units_and_incompatible_presets(self):
         with self.assertRaisesRegex(ResultError, "UNSUPPORTED_PRESET"):
             self.service.export_plot("Project.json", "dq_Analysis", "back_emf_waveforms")

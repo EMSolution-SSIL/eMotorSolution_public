@@ -6,6 +6,7 @@ from .service import ResultError, _object, _series
 
 DQ_KIND = "PMSM_dq_Analysis"
 TORQUE_KIND = "PMSM_Torque_Current"
+TORQUE_BETA_PRESET = "torque_vs_beta"
 PRESETS = {DQ_KIND: "dq_inductance", TORQUE_KIND: "torque_vs_current"}
 
 

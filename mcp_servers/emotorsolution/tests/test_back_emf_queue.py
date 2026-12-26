@@ -6,7 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from emotorsolution_mcp.jobs import BackEmfConfig, BackEmfStudies, JobQueue
+from emotorsolution_mcp.jobs import BackEmfConfig, BackEmfStudies, JobQueue, fingerprint
+from emotorsolution_mcp.motor_studies import MotorStudies
 from emotorsolution_mcp.service import ProjectResults, ResultError
 
 
@@ -65,6 +66,37 @@ class BackEmfQueueTest(unittest.TestCase):
         plan = self.plan()
         period = 1 / plan["electrical_frequency_hz"]
         self.assertEqual(int(period / plan["delta_time_s"]), 90)
+
+    def test_basic_sweep_can_stride_the_back_emf_mesh_grid(self):
+        model_id = "a" * 32
+        prepared = self.config.job_root / "models" / model_id
+        (prepared / "Scripts").mkdir(parents=True)
+        project = prepared / "Project.json"
+        project.write_text("{}", encoding="utf-8")
+        (prepared / "Scripts" / "main.py").write_text("# fixture", encoding="utf-8")
+        (prepared / "prepared_model.json").write_text(json.dumps({
+            "model_id": model_id, "project_sha256": fingerprint(project),
+            "poles": 4, "sector_poles": 1, "tangential_divisions": 60,
+        }), encoding="utf-8")
+        conditions = {
+            "rotor_speed_rpm": 1500, "rotor_position_mech_deg": 0, "samples_per_electrical_cycle": 120,
+            "dq_currents_rms_a": [0, 3], "torque_currents_rms_a": [0, 3], "torque_beta_deg": [0, 30, 90],
+        }
+        path = self.root / "basic.json"
+        studies = MotorStudies(self.studies)
+        path.write_text(json.dumps(conditions), encoding="utf-8")
+        default_plan = studies.plan_motor_study(model_id, path.name)
+        self.assertEqual(default_plan["sweep_steps_per_case"], 40)
+        self.assertEqual(default_plan["sweep_delta_time_s"], default_plan["delta_time_s"])
+        path.write_text(json.dumps(conditions | {"sweep_samples_per_electrical_cycle": 60}), encoding="utf-8")
+        stride_plan = studies.plan_motor_study(model_id, path.name)
+        self.assertEqual(stride_plan["sweep_steps_per_case"], 20)
+        self.assertEqual(stride_plan["transient_calculation_steps"], 121)
+        self.assertEqual(stride_plan["progress_steps"], 121 + 12 * 20)
+        self.assertAlmostEqual(stride_plan["sweep_delta_time_s"], 2 * stride_plan["delta_time_s"])
+        path.write_text(json.dumps(conditions | {"sweep_samples_per_electrical_cycle": 90}), encoding="utf-8")
+        with self.assertRaisesRegex(ResultError, "SAMPLES_MESH_MISMATCH"):
+            studies.plan_motor_study(model_id, path.name)
 
     def test_idempotency_serial_dispatch_progress_and_retry(self):
         plan = self.plan()

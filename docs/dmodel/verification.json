@@ -1,0 +1,319 @@
+{
+  "model": {
+    "name": "IEEJ D model",
+    "poles": 4,
+    "slots": 24,
+    "cad_sha256": "6510797d992a520b0ccac3af590d5a8d96e203715c1961575f910d0ce2184de1"
+  },
+  "baseline": {
+    "conditions": {
+      "dq_currents_rms_a": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "rotor_position_mech_deg": 0,
+      "rotor_speed_rpm": 1500,
+      "samples_per_electrical_cycle": 120,
+      "sweep_samples_per_electrical_cycle": 60,
+      "torque_beta_deg": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        75,
+        90
+      ],
+      "torque_currents_rms_a": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "completed_steps": 921,
+    "pyemsol_version": "2026.9.3+ssil.post1d.openmp.20261224.r2",
+    "gui_loaded": false,
+    "result_sha256": {
+      "BackEMF": "30086c781b72fa57dc59a7c820b682caac611a7fc40542fa07a50ff0a021effe",
+      "dq_Analysis": "476c1b278c921f0270b89147bdeffeba2cbaeef4fae85418c8c6394aa7307fc5",
+      "Torque_vs_Current": "5f8ad5af63aa77a688f99eb8834f5f03694ea11d387890af09d568debfb2518f"
+    },
+    "phase_1_fundamental_rms_v": 28.847716323673414,
+    "cogging_torque": {
+      "source": "Torque.Rotor",
+      "sample_count": 120,
+      "min_nm": -0.07967730141190132,
+      "max_nm": 0.07967724977229756,
+      "peak_to_peak_nm": 0.1593545511841989,
+      "mean_nm": -4.1771737421278247e-10,
+      "rms_nm": 0.049362065704775096,
+      "dominant_electrical_order": 12.0,
+      "dominant_harmonic_peak_nm": 0.05776058211953608
+    },
+    "magnet_d_flux_wb": 0.15912050983913487,
+    "inductances": [
+      {
+        "current_rms_a": 1,
+        "ld_positive_mh": 10.112581444998943,
+        "ld_negative_mh": 10.16740284231315,
+        "lq_mh": 28.236882580552653
+      },
+      {
+        "current_rms_a": 2,
+        "ld_positive_mh": 9.97625726291954,
+        "ld_negative_mh": 10.187676325843487,
+        "lq_mh": 26.862483610556094
+      },
+      {
+        "current_rms_a": 3,
+        "ld_positive_mh": 9.618102977848155,
+        "ld_negative_mh": 10.200026224498211,
+        "lq_mh": 25.011628796668145
+      }
+    ]
+  },
+  "air_gap_sensitivity": {
+    "circumferential_divisions_per_90_deg": 120,
+    "radial_divisions_setting": 3,
+    "completed_steps": 241,
+    "saved_samples": 240,
+    "result_sha256": "f3dc8f1e82dd42083b467bc4ce6177a36987c111b3ea25c916043d298e7c2455",
+    "cogging_torque": {
+      "source": "Torque.Rotor",
+      "sample_count": 240,
+      "min_nm": -0.11572427420698332,
+      "max_nm": 0.11572427350964119,
+      "peak_to_peak_nm": 0.23144854771662451,
+      "mean_nm": 2.469118001447632e-10,
+      "rms_nm": 0.06260257052141284,
+      "dominant_electrical_order": 12.0,
+      "dominant_harmonic_peak_nm": 0.0667607397309355
+    }
+  },
+  "rated_angle_sweep": {
+    "current_rms_a": 3,
+    "mesh_reused_from_baseline": true,
+    "time_step_s": 0.0003333333333333333,
+    "result_sha256": "7165903cbcf76c1971846461b20c2aa3eb6c498aee06e8ab36d6a3b5dc76d2ef",
+    "operating_points": [
+      {
+        "current_rms_a": 3,
+        "beta_deg": 0,
+        "mean_torque_nm": 1.6531694775917962,
+        "window_torque_peak_to_peak_nm": 0.6987436908339972
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 10,
+        "mean_torque_nm": 1.7722918379098354,
+        "window_torque_peak_to_peak_nm": 0.7340115215737979
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 15,
+        "mean_torque_nm": 1.8089449966325226,
+        "window_torque_peak_to_peak_nm": 0.7472199376091815
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 20,
+        "mean_torque_nm": 1.828140185808185,
+        "window_torque_peak_to_peak_nm": 0.7578314289452872
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 25,
+        "mean_torque_nm": 1.8283884518300215,
+        "window_torque_peak_to_peak_nm": 0.7656294818021989
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 30,
+        "mean_torque_nm": 1.8084028236828096,
+        "window_torque_peak_to_peak_nm": 0.769485530732005
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 35,
+        "mean_torque_nm": 1.7672359695514779,
+        "window_torque_peak_to_peak_nm": 0.7679368419714332
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 40,
+        "mean_torque_nm": 1.703924801304377,
+        "window_torque_peak_to_peak_nm": 0.7598297953526478
+      },
+      {
+        "current_rms_a": 3,
+        "beta_deg": 45,
+        "mean_torque_nm": 1.6182134288643664,
+        "window_torque_peak_to_peak_nm": 0.7445407551422358
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "results/back_emf_waveforms.csv",
+      "sha256": "a176024d812fc9dd3d487d2c65160fd451f7e9bd7fa5b23d54915e70e508aac8"
+    },
+    {
+      "path": "results/back_emf_waveforms.png",
+      "sha256": "3c885669b18e92a0d631b3b182d450a3012b18fc0f218839b9af08896808e66a"
+    },
+    {
+      "path": "results/cogging_mesh_comparison.csv",
+      "sha256": "36886dcc547da14c0326efa4c1693ac1aa5f94376bdadf518bb4986c6770613f"
+    },
+    {
+      "path": "results/cogging_mesh_comparison.png",
+      "sha256": "edef087d3dc2473281f999eb47e664c7b6d9d843d8f1ef950b48d094837c658d"
+    },
+    {
+      "path": "results/cogging_torque.csv",
+      "sha256": "7e4907af74d1a4dbb54b5292fc579ce14d4174d44a107755b80c0bacecae4f52"
+    },
+    {
+      "path": "results/cogging_torque.png",
+      "sha256": "1c49de4d1e184459e42590fed1663519447a5089577138cee7a73a127f214f90"
+    },
+    {
+      "path": "results/cogging_torque_refined.csv",
+      "sha256": "5b0587e1901acbcbf06f778aea7c8ae6c86c0828ff114a48f9843d51b868d12f"
+    },
+    {
+      "path": "results/cogging_torque_refined.png",
+      "sha256": "0048aba044f5a60740baa6e0e4a069e58804cacab863efe42fca204725ef89a5"
+    },
+    {
+      "path": "results/dq_inductance.csv",
+      "sha256": "703fdae9de80c8c46aac1b2b859318b7b60866318e10c6e8214e1a44083cbb78"
+    },
+    {
+      "path": "results/dq_inductance.png",
+      "sha256": "798cc518aeb9329c97a53b67e2be5983c6c3287ba13bb81ec12823746e44f1eb"
+    },
+    {
+      "path": "results/inductance_benchmark.csv",
+      "sha256": "eedbaff12bbfa255a500385e52f878ff9b2d6f870fe7a648b5188881b122fcb5"
+    },
+    {
+      "path": "results/mesh_airgap.png",
+      "sha256": "c9f7b6697a80350377a5fa4d23512efc04d25c8bfca28c29344334c332971d85"
+    },
+    {
+      "path": "results/no_load_dq_flux.csv",
+      "sha256": "da17665fa762b979aa2cba244f92a45d654ba00de708a5e554e57c1d77172b3b"
+    },
+    {
+      "path": "results/no_load_dq_flux.png",
+      "sha256": "f7473edd94dd19a02d88f346c98299dd3879a763124fee1fd320a50e0061d091"
+    },
+    {
+      "path": "results/phase_emf_fft.csv",
+      "sha256": "efd0db836443dca0a939d15c4c0427555114dd40aafb628ce10c1b7050d19e44"
+    },
+    {
+      "path": "results/phase_emf_fft.png",
+      "sha256": "bc9384e114b3525bc613623e6f6e9ed92a9d3be1e46ea4fdabb1dfe8f9bc50a2"
+    },
+    {
+      "path": "results/torque_angle_benchmark.csv",
+      "sha256": "abe944f27d3f228a8f10a510a3c5f6df1979b83428ae0f1168c5551d829c884d"
+    },
+    {
+      "path": "results/torque_angle_benchmark.png",
+      "sha256": "f142a22d4788784f74d12e62f68fbfef5b465aaf689d42a627f1b48e8933f514"
+    },
+    {
+      "path": "results/torque_current_benchmark.csv",
+      "sha256": "e54e8a686769c188678d5133ed54c3bd55641c118d8b74f39fafbc37fdeef7a9"
+    },
+    {
+      "path": "results/torque_vs_beta.csv",
+      "sha256": "c0ee4cfdcc48dc91fcb7f1a01d2a3c97615099b30c5d29e942bafea40a327f1a"
+    },
+    {
+      "path": "results/torque_vs_beta.png",
+      "sha256": "c1c4ecc77c3dc466835970fb55626700281bce800ac75842fa367a6ca60a1085"
+    },
+    {
+      "path": "results/torque_vs_beta_refined.csv",
+      "sha256": "7cb0bea487ff32d0f7690c30eadae63335e2165fe72e56c1b4f4293bc3fbf358"
+    },
+    {
+      "path": "results/torque_vs_beta_refined.png",
+      "sha256": "89ad2b72b941b410c169e5de024710ff454cfcb3945515600f883def05385bcc"
+    },
+    {
+      "path": "results/torque_vs_current.csv",
+      "sha256": "c0ee4cfdcc48dc91fcb7f1a01d2a3c97615099b30c5d29e942bafea40a327f1a"
+    },
+    {
+      "path": "results/torque_vs_current.png",
+      "sha256": "93b042baa744990a9a8e8824039c6412b43888070e6fdbac839bfdcbe82b6ee1"
+    }
+  ],
+  "installed_release_checks": {
+    "mcp_version": "0.4.2",
+    "exports": [
+      {
+        "preset": "back_emf_waveforms",
+        "data_rows": 120,
+        "case": "BackEMF"
+      },
+      {
+        "preset": "cogging_torque",
+        "data_rows": 120,
+        "case": "BackEMF"
+      },
+      {
+        "preset": "dq_inductance",
+        "data_rows": 12,
+        "case": "dq_Analysis"
+      },
+      {
+        "preset": "torque_vs_current",
+        "data_rows": 28,
+        "case": "Torque_vs_Current"
+      },
+      {
+        "preset": "torque_vs_beta",
+        "data_rows": 28,
+        "case": "Torque_vs_Current"
+      },
+      {
+        "preset": "cogging_torque",
+        "data_rows": 240,
+        "case": "cogging_torque_refined"
+      },
+      {
+        "preset": "torque_vs_beta",
+        "data_rows": 18,
+        "case": "torque_vs_beta_refined"
+      }
+    ],
+    "plans": {
+      "dmodel": {
+        "back_emf": 1,
+        "dq_analysis": 12,
+        "torque_current": 28
+      },
+      "dmodel_rated_angle": {
+        "back_emf": 1,
+        "dq_analysis": 6,
+        "torque_current": 18
+      },
+      "d1": {
+        "back_emf": 1,
+        "dq_analysis": 9,
+        "torque_current": 9
+      }
+    },
+    "unit_tests_passed": 13,
+    "skill_validation_passed": true
+  }
+}

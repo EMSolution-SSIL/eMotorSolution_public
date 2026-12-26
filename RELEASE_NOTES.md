@@ -1,3 +1,27 @@
+# eMotorSolution Public v0.4.2
+
+## 電気学会Dモデルに対応
+
+- `emotor-basic-analysis` Skillに、4極24スロットのDモデルを公開DXFから作成し、基本3解析と結果出力を行う手順を追加しました。
+- MCPは `dmodel_dxf` による形状取り込み、単層全節巻、相抵抗の設定に対応しました。無負荷解析と負荷解析で異なる角度刻みを指定できます。`cogging_torque` と `torque_vs_beta` でPNG・CSVを出力できます。
+- 1,500 rpmでの基本3解析と、3 Armsでの5°刻みの進角評価に使える条件ファイルを追加しました。検証レポートにメッシュ図、誘起電圧のFFT、d軸磁石磁束、Ld/Lq、電流・進角に対するトルクの比較を掲載しました。
+
+## 検証結果
+
+Windowsの製品環境で、公開DXFからのモデル作成、メッシュ生成、基本3解析の921ステップ、MCPからの再照会と5種類のPNG・CSV出力を確認しました。相誘起電圧の基波は40.797 Vpeak、d軸磁石磁束は159.12 mWbでした。3 Armsの追加解析では、公開測定と同じ進角25°で計算点の最大値1.8284 N·mを得ました。定格仕様1.8 N·mとの差は+1.58%です。
+
+Dモデルの通し検証はローカルのstdio MCPクライアントで実施しました。Claude Codeでは初回リリース時にSkillの認識とMCP接続を確認済みで、Dモデルの計算・再照会・出力の通し検証は未実施です。
+
+インストール済みのMCP 0.4.2で自動テスト13件、D・D1のモデル準備と計画、Dモデルの保存結果の再照会とPNG・CSVの再出力を確認しました。
+
+## 未解決事項
+
+Dモデルのコギングトルクのピーク間差は、径方向3分割の設定で周方向60分割が0.1594 N·m、120分割が0.2314 N·mでした。公開の2D参考値約0.079 N·mとの差が残っており、振幅のメッシュ収束は未確認です。磁石とロータコアのクリアランスのモデル化の違いも、寄与を確認できていない要因の一つです。
+
+[Dモデルのセットアップ](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.2/SETUP_D.md)・[検証レポートとPNG・CSV](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.2/docs/dmodel/README.md)・[Skill・MCP・サンプルの変更一覧](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.2/docs/dmodel/CHANGES.md)
+
+---
+
 # eMotorSolution Public v0.4.1
 
 GitHubのソースアーカイブ（ZIP・tar.gz）に、公開用ライセンス文書を同梱したリリースです。MCPパッケージのバージョンも `0.4.1` に更新しました。

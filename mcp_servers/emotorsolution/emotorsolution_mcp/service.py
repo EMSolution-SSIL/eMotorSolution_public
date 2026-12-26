@@ -22,6 +22,7 @@ DIRECT_LOSS_PRESET = "direct_loss_breakdown"
 LOSS_MAP_PRESET = "loss_maps"
 RESULT_TYPES = (BACK_EMF_TYPE, "PMSM_dq_Analysis", "PMSM_Torque_Current", EFFICIENCY_TYPE)
 WAVEFORM_PRESET = "back_emf_waveforms"
+COGGING_PRESET = "cogging_torque"
 SCHEMA_VERSION = "1.0"
 PHASE_NAMES = ("phase_1", "phase_2", "phase_3", "line_1_2")
 
@@ -101,6 +102,7 @@ class BackEmf:
     time_s: NDArray[np.float64]
     angle_deg: NDArray[np.float64]
     voltage_v: NDArray[np.float64]
+    cogging_nm: NDArray[np.float64] | None = None
 
 
 def _uniform_step(values: NDArray[np.float64]) -> float | None:
@@ -122,6 +124,33 @@ def _spectral_window(waveform: BackEmf, angle_step: float) -> tuple[int, int] | 
         ):
             return samples, fundamental_bin
     return None
+
+
+def _cogging_summary(torque: NDArray[np.float64], window: tuple[int, int] | None) -> dict[str, Any]:
+    values = torque if window is None else torque[:window[0]]
+    scale = float(np.max(np.abs(values)))
+    scaled = values / scale if scale > 0 else values
+    order = amplitude = None
+    if window is not None and scale > 0 and np.ptp(scaled) > 0:
+        count, fundamental_bin = window
+        magnitudes = np.abs(np.fft.rfft((scaled - scaled.mean()) / count))
+        magnitudes[1:] *= 2
+        if count % 2 == 0:
+            magnitudes[-1] /= 2
+        peak_bin = int(np.argmax(magnitudes[1:])) + 1
+        order = peak_bin / fundamental_bin
+        amplitude = float(scale * magnitudes[peak_bin])
+    return {
+        "source": "Torque.Rotor",
+        "sample_count": len(values),
+        "min_nm": float(values.min()),
+        "max_nm": float(values.max()),
+        "peak_to_peak_nm": float(np.ptp(values)),
+        "mean_nm": float(scale * scaled.mean()),
+        "rms_nm": float(scale * np.sqrt(np.mean(np.square(scaled)))),
+        "dominant_electrical_order": order,
+        "dominant_harmonic_peak_nm": amplitude,
+    }
 
 
 def _summarize(waveform: BackEmf) -> dict[str, Any]:
@@ -164,7 +193,7 @@ def _summarize(waveform: BackEmf) -> dict[str, Any]:
     peaks = np.max(np.abs(waveform.voltage_v), axis=1)
     scaled = waveform.voltage_v / np.where(peaks > 0, peaks, 1)[:, None]
     rms = peaks * np.sqrt(np.mean(np.square(scaled), axis=1))
-    return {
+    summary = {
         "schema_version": SCHEMA_VERSION,
         "project_path": waveform.project_path,
         "result_id": waveform.result_id,
@@ -190,6 +219,9 @@ def _summarize(waveform: BackEmf) -> dict[str, Any]:
         },
         "diagnostics": diagnostics,
     }
+    if waveform.cogging_nm is not None:
+        summary["cogging_torque"] = _cogging_summary(waveform.cogging_nm, window)
+    return summary
 
 
 class ProjectResults:
@@ -202,12 +234,14 @@ class ProjectResults:
             raise ResultError("INVALID_READ_ROOT", "The configured read root must be an existing directory.")
 
     def get_capabilities(self) -> dict[str, Any]:
+        from .sweep_results import TORQUE_BETA_PRESET
+
         return {
             "schema_version": SCHEMA_VERSION,
             "read_root": str(self.read_root),
             "output_root": str(self.output_root),
             "readable_result_types": list(RESULT_TYPES),
-            "plot_presets": [WAVEFORM_PRESET, "dq_inductance", "torque_vs_current",
+            "plot_presets": [WAVEFORM_PRESET, COGGING_PRESET, "dq_inductance", "torque_vs_current", TORQUE_BETA_PRESET,
                              EFFICIENCY_PRESET, DIRECT_LOSS_PRESET, LOSS_MAP_PRESET],
             "export_formats": ["png", "csv"],
             "solver_required": False,
@@ -307,7 +341,12 @@ class ProjectResults:
         except FloatingPointError as error:
             raise ResultError("RESULT_INVALID", "Line voltage is outside the supported numeric range.") from error
         speed = self._saved_speed(directory, result_id)
-        return BackEmf(self._relative(project), result_id, self._relative(source), fingerprint, speed, time, angle, voltage)
+        torque = _object(result.get("Torque"))
+        cogging = _series(torque, "Rotor", {"Nm"}) if "Rotor" in torque else None
+        if cogging is not None and len(cogging) != len(time):
+            raise ResultError("RESULT_INVALID", "Rotor torque must align with the time and angle samples.")
+        return BackEmf(self._relative(project), result_id, self._relative(source), fingerprint,
+                       speed, time, angle, voltage, cogging)
 
     def _saved_speed(self, directory: Path, result_id: str) -> float | None:
         path = self._checked_path(directory / f"{result_id}.json")
@@ -391,8 +430,8 @@ class ProjectResults:
         return self._sweep_summary(project, result_id, kind)
 
     def export_plot(self, project_path: str, result_id: str, preset: str | None = None) -> dict[str, Any]:
-        from .plotting import write_sweep, write_waveforms
-        from .sweep_results import PRESETS
+        from .plotting import write_cogging, write_sweep, write_waveforms
+        from .sweep_results import PRESETS, TORQUE_BETA_PRESET, TORQUE_KIND
 
         project, kind = self._supported_result(project_path, result_id)
         if kind == EFFICIENCY_TYPE:
@@ -404,11 +443,19 @@ class ProjectResults:
             document, summary = self._efficiency_data(project, result_id)
             summary.update(map_point_count=len(document["map_points"]), direct_case_count=len(document["direct_losses"]))
         else:
-            expected = WAVEFORM_PRESET if kind == BACK_EMF_TYPE else PRESETS[kind]
-            if preset not in (None, expected):
-                raise ResultError("UNSUPPORTED_PRESET", f"Use the {expected} preset.")
+            if kind == BACK_EMF_TYPE:
+                allowed = (WAVEFORM_PRESET, COGGING_PRESET)
+            elif kind == TORQUE_KIND:
+                allowed = (PRESETS[kind], TORQUE_BETA_PRESET)
+            else:
+                allowed = (PRESETS[kind],)
+            expected = allowed[0] if preset is None else preset
+            if expected not in allowed:
+                raise ResultError("UNSUPPORTED_PRESET", f"Choose a preset from {', '.join(allowed)}.")
             if kind == BACK_EMF_TYPE:
                 waveform = self._load_waveform(project_path, result_id)
+                if expected == COGGING_PRESET and waveform.cogging_nm is None:
+                    raise ResultError("RESULT_UNAVAILABLE", "The saved Back EMF result has no rotor torque series.")
                 summary = _summarize(waveform)
             else:
                 summary = self._sweep_summary(project, result_id, kind)
@@ -420,10 +467,12 @@ class ProjectResults:
         try:
             if kind == EFFICIENCY_TYPE:
                 artifacts = write_export(destination, document, expected)
+            elif expected == COGGING_PRESET:
+                artifacts = write_cogging(destination, waveform)
             elif kind == BACK_EMF_TYPE:
                 artifacts = write_waveforms(destination, waveform, summary)
             else:
-                artifacts = write_sweep(destination, summary)
+                artifacts = write_sweep(destination, summary, expected)
         except Exception as error:
             rmtree(destination, ignore_errors=True)
             raise ResultError("EXPORT_FAILED", "Plot rendering or CSV writing failed.") from error

@@ -1,0 +1,3 @@
+circumferential_divisions_per_90deg,project_radial_divisions,gap_radial_layers,mechanical_step_deg,samples_per_cycle,solver_stator_elements,solver_rotor_elements,rotor_torque_pp_Nm,rotor_torque_rms_Nm,electrical_order_12_peak_Nm,ratio_to_IEEJ_2D
+60,3,6,1.5,120,2064,2214,0.1593545511841989,0.049362065704775096,0.05776058211953608,2.012052413941905
+120,3,6,0.75,240,2340,2664,0.23144854771662451,0.06260257052141284,0.0667607397309355,2.922330147937178
