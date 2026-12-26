@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emotorsolution-mcp"
-version = "0.4.0"
+version = "0.4.1"
 description = "Local MCP tools for PMSM model preparation and eMotorSolution basic analysis, losses, and efficiency maps."
 readme = "README.md"
 requires-python = ">=3.11"

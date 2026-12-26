@@ -6,7 +6,7 @@ Windows x64のローカル実行手順です。Codex、Claude Code、GitHub Copi
 
 | 環境 | 受入用の固定版 |
 | --- | --- |
-| MCP側 | CPython 3.11.15、emotorsolution-mcp 0.4.0、MCP SDK 1.30.0、NumPy 2.4.6、Matplotlib 3.11.2。[推移依存も含む固定リスト](constraints-win-py311.txt) |
+| MCP側 | CPython 3.11.15、emotorsolution-mcp 0.4.1、MCP SDK 1.30.0、NumPy 2.4.6、Matplotlib 3.11.2。[推移依存も含む固定リスト](constraints-win-py311.txt) |
 | 製品側 | CPython 3.11.15、pyemsol 2026.9.3+ssil.post1d.openmp.20261224.r2、Gmsh 4.15.2、ezdxf 1.4.3、NumPy 2.4.4、SciPy 1.17.1。P4の効率マップは ems_motor_nt 0.7.1 と h5py 3.16.0 も使用。 |
 | プロジェクト側 | 製品のソースチェックアウト、解析用SDKと有効なライセンス、D1 DXF。P2との共通設定で製品同梱のIPM8P12SのProject JSON・Scripts/main.pyを参照。 |
 

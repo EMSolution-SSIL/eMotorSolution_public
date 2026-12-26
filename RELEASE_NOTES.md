@@ -1,3 +1,19 @@
+# eMotorSolution Public v0.4.1
+
+GitHubのソースアーカイブ（ZIP・tar.gz）に、公開用ライセンス文書を同梱したリリースです。MCPパッケージのバージョンも `0.4.1` に更新しました。
+
+- [公開リポジトリのライセンス](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/LICENSE.md)
+- [文書・Skillのライセンス](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/LICENSE-DOCUMENTATION.md)
+- [MCP・サンプルコードのライセンス](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/LICENSE-SAMPLE-CODE.md)
+- [配布物と第三者素材の注記](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/NOTICE.md)
+- [商標とブランド資産の扱い](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/TRADEMARKS.md)
+
+[セットアップとD1共通サンプル](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.1/SETUP_D1.md)・[初回リリースの検証結果](https://github.com/EMSolution-SSIL/eMotorSolution_public/releases/tag/v0.4.0)
+
+Claude CodeはSkillの認識とMCP接続を確認済みです。計算実行、ジョブIDによる再照会、PNG・CSV出力の通し検証は今後実施予定です。
+
+---
+
 # eMotorSolution Public v0.4.0
 
 eMotorSolutionをローカルのAIエージェントから利用するための初回リリースです。MCPサーバー、CLI、Agent Skills、D1の条件例、Windows向けの固定依存とセットアップ手順を収録しています。
