@@ -23,3 +23,7 @@ D1の基本3解析は、Windows x64の新規インストール環境で再現し
 製品本体、ソルバーSDKとライセンス、電気学会のD1 DXF原本は利用環境で用意してください。保存済み結果を読み取り、描画する場合はソルバー環境は不要です。
 
 [セットアップとD1共通サンプル](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.0/SETUP_D1.md) · [MCP・CLIガイド](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/v0.4.0/mcp_servers/emotorsolution/README.md)
+
+## 公開用ライセンス
+
+文書・SkillとMCP・サンプルコードの利用条件は、[公開リポジトリのライセンス](https://github.com/EMSolution-SSIL/eMotorSolution_public/blob/main/LICENSE.md) に記載しています。
