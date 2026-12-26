@@ -1,3 +1,13 @@
+# eMotorSolution Public v0.4.3
+
+## 効率マップの検証手順
+
+- `emotor-loss-efficiency` Skillに、電流・進角範囲を拡張するときのFEM格子の補い方、弱め界磁域の運転点の確認、時間分割の感度とPM損の寄与の調べ方を追加しました。
+- 電気学会Dモデルでは、DCバス200 V、Full Average、鉄損と反磁界なしのPM渦電流損を含む条件で、3 Armsから5 Armsへの拡張を検証しました。同じ細分探索で到達した最高回転数は5,100 rpmと7,600 rpmでした。
+- 文書とSkillの更新です。追加の進角探索では製品PythonのMotorROM APIを使い、保存済みの結果をMCPで再照会しました。
+
+---
+
 # eMotorSolution Public v0.4.2
 
 ## 電気学会Dモデルに対応
